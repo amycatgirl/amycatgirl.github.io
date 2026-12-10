@@ -34,7 +34,7 @@ jobs:
       - name: Copy files to build output directory
         run: |
             mkdir out
-            cp -rt out index.html favicon.jpg CNAME assets/
+            cp -rt out index.html favicon.ico CNAME assets/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
