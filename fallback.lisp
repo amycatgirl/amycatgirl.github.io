@@ -10,7 +10,8 @@
 (defconstant +viewers+
   '(("3mi2fpvnluk2b" . "https://amybunny.offprint.app~A")
 	  ("3mbpuyp4pqk2j" . "https://amybunny.leaflet.pub/~A")
-    ("3mpwlmgh3r4yy" . "https://bun.pckt.blog/~A"))
+    ("3mpwlmgh3r4yy" . "https://bun.pckt.blog/~A")
+    ("3mqpshjcj422p" . "https://bun.leaflet.pub/~A"))
   "An alist of publication keys -> URLs.
 ~A is passed to `format' with the `path' of the record.")
 
@@ -145,20 +146,22 @@ Aditional query parameters in the request must be passed inside of `query', wher
 									   (:hour 2) #\: (:min 2)))))))
 
 (defun entry-element (entry)
-  (let ((title (get-in entry (:value :title)))
-	(description (or (get-in entry (:value :description)) ""))
-	(date (get-in entry (:value :publishedat)))
-	(link (format nil (cdr (assoc (get-publication-rkey (get-in entry (:value :site)))
-				      +viewers+ :test 'equal))
-		      (get-in entry (:value :path))))
-	(spinneret:*html-style* :tree))
+  (let* ((title (or (get-in entry (:value :title)) "(untitled)"))
+         (description (or (get-in entry (:value :description)) ""))
+         (date (get-in entry (:value :publishedat)))
+         (site (get-in entry (:value :site)))
+         (path (or (get-in entry (:value :path)) ""))
+         (viewer (and site (cdr (assoc (get-publication-rkey site) +viewers+ :test #'equal))))
+         (link (if viewer (format nil viewer path) path))
+         (spinneret:*html-style* :tree))
     (spinneret:with-html-string
       (:div.entry
        (:a.base-anchor :href link
-		       (:h3.title title))
+                       (:h3.title title))
        (:p.description description)
-       (:div.metadata
-	(published-at-element date))))))
+       (when date
+         (:div.metadata
+          (published-at-element date)))))))
 
 (defun generate-html (entries)
   (format nil "~%~{~A~^~%~}~%" (mapcar #'entry-element entries)))
